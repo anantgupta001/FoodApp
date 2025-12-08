@@ -56,7 +56,7 @@ class _CartPageState extends State<CartPage> {
           totalAmount: cart.totalAmount,
           fcmToken: fcmToken,
         );
-        cart.clearCart();
+        await cart.clearCart(); // Await clearCart
         Fluttertoast.showToast(msg: "Order placed successfully!");
       } catch (e) {
         Fluttertoast.showToast(msg: "Failed to place order: $e");
@@ -269,10 +269,6 @@ class _CartItemWidget extends StatelessWidget {
                       '\$${cartItem.menuItem.price.toStringAsFixed(2)}',
                       style: TextStyle(fontSize: 16, color: isDarkMode ? Colors.black54 : Colors.white70),
                     ),
-                    Text(
-                      'Edit >',
-                      style: TextStyle(fontSize: 14, color: isDarkMode ? Colors.orange : Colors.amberAccent),
-                    ), // Placeholder for Edit
                   ],
                 ),
                 Column(
@@ -286,8 +282,8 @@ class _CartItemWidget extends StatelessWidget {
                         children: [
                           IconButton(
                             icon: Icon(Icons.remove, color: isDarkMode ? Colors.black : Colors.white),
-                            onPressed: () {
-                              cartProvider.decrementItem(cartItem.menuItem.name, cartItem.shopName);
+                            onPressed: () async { // Marked as async
+                              await cartProvider.decrementItem(cartItem.menuItem.name, cartItem.shopName); // Await the call
                             },
                           ),
                           Text(
@@ -296,8 +292,8 @@ class _CartItemWidget extends StatelessWidget {
                           ),
                           IconButton(
                             icon: Icon(Icons.add, color: isDarkMode ? Colors.black : Colors.white),
-                            onPressed: () {
-                              cartProvider.addItem(cartItem.menuItem, cartItem.shopName);
+                            onPressed: () async { // Marked as async
+                              await cartProvider.addItem(cartItem.menuItem, cartItem.shopName); // Await the call
                             },
                           ),
                         ],
@@ -331,8 +327,8 @@ class _CartItemWidget extends StatelessWidget {
                 ),
                 IconButton(
                   icon: Icon(Icons.delete, color: Colors.redAccent),
-                  onPressed: () {
-                    cartProvider.removeItem(cartItem.menuItem.name, cartItem.shopName);
+                  onPressed: () async { // Marked as async
+                    await cartProvider.removeItem(cartItem.menuItem.name, cartItem.shopName); // Await the call
                   },
                 ),
               ],

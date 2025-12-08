@@ -224,274 +224,562 @@ class _ShopDetailPageState extends State<ShopDetailPage> {
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
+
                                     Icon(Icons.location_on, color: isDarkMode ? Colors.white70 : Colors.deepOrange, size: 18),
+
                                     const SizedBox(width: 5.0),
+
                                     Text(
+
                                       widget.shop.location!,
+
                                       style: TextStyle(color: isDarkMode ? Colors.white70 : Colors.black87, fontSize: 14),
+
                                     ),
+
                                   ],
+
                                 ),
+
                               ),
+
                             ],
+
                           ),
+
                       ],
+
                     ),
+
                   ),
+
                 ),
+
                 title: LayoutBuilder(
+
                   builder: (BuildContext context, BoxConstraints constraints) {
+
                     // Calculate the scroll percentage
+
                     double currentHeight = constraints.biggest.height;
+
                     double maxHeight = MediaQuery.of(context).padding.top + kToolbarHeight; // Standard app bar height
+
                     double scrollPercentage = 1 - ((currentHeight - kToolbarHeight) / (250.0 - kToolbarHeight));
 
+
+
                     // Adjust visibility based on scrollPercentage
+
                     if (scrollPercentage > 0.8) { // When mostly collapsed, show shop name
+
                       return Text(
+
                         widget.shop.name,
+
                         style: TextStyle(color: isDarkMode ? Colors.white : Colors.black, fontSize: 20.0),
+
                       );
+
                     } else { // When expanded, show nothing in the title, details are in background
+
                       return Container();
+
                     }
+
                   },
+
                 ),
+
               ),
+
             ),
+
           ];
+
         },
+
         body: Container(
+
           decoration: BoxDecoration(
+
             color: isDarkMode ? Colors.blueGrey[800] : Colors.blueGrey[100], // Changed color to differentiate from top
+
             borderRadius: const BorderRadius.only(
+
               topLeft: Radius.circular(30.0),
+
               topRight: Radius.circular(30.0),
+
             ),
+
           ),
+
           child: CustomScrollView(
+
             slivers: [
+
               SliverToBoxAdapter(
+
                 child: const SizedBox(height: 32.0), // Increased space above the search bar
+
               ),
+
               // Search bar
+
               SliverPadding(
+
                 padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+
                 sliver: SliverToBoxAdapter(
+
                   child: TextField(
+
                     controller: _searchController,
+
                     decoration: InputDecoration(
+
                       hintText: 'Search menu...',
+
                       prefixIcon: Icon(Icons.search, color: isDarkMode ? Colors.white70 : Colors.black54),
+
                       border: OutlineInputBorder(
+
                         borderRadius: BorderRadius.circular(15.0),
+
                         borderSide: BorderSide.none,
+
                       ),
+
                       filled: true,
+
                       fillColor: isDarkMode ? Colors.blueGrey[700] : Colors.grey[200],
+
                       hintStyle: TextStyle(color: isDarkMode ? Colors.white70 : Colors.black54),
+
                     ),
+
                     style: TextStyle(color: isDarkMode ? Colors.white : Colors.black),
+
                   ),
+
                 ),
+
               ),
+
               SliverList.builder(
+
                 itemCount: _filteredMenu.length,
+
                 itemBuilder: (context, index) {
+
                   final menuItem = _filteredMenu[index];
+
                   return Card(
+
                     margin: const EdgeInsets.only(bottom: 16.0, left: 16.0, right: 16.0), // Added horizontal padding
+
                     color: isDarkMode ? Colors.blueGrey[800] : Colors.white, // Adjust card color based on theme
+
                     shape: RoundedRectangleBorder(
+
                       borderRadius: BorderRadius.circular(15.0),
+
                     ),
+
                     child: Padding(
+
                       padding: const EdgeInsets.all(16.0),
+
                       child: Row(
+
                         children: [
+
                           Expanded(
+
                             child: Column(
+
                               crossAxisAlignment: CrossAxisAlignment.start,
+
                               children: [
+
                                 Text(
+
                                   menuItem.name,
+
                                   style: TextStyle(
+
                                     fontSize: 18,
+
                                     fontWeight: FontWeight.bold,
+
                                     color: isDarkMode ? Colors.white : Colors.black, // Adjust based on theme
+
                                   ),
+
                                 ),
+
                                 const SizedBox(height: 4.0),
+
                                 if (menuItem.rating != null) // Display rating if available
+
                                   Row(
+
                                     children: [
+
                                       Icon(Icons.star, color: isDarkMode ? Colors.amberAccent : Colors.amber, size: 16), // Adjust based on theme
+
                                       Text(
+
                                         '${menuItem.rating!.toStringAsFixed(1)} ratings', // Display actual rating
+
                                         style: TextStyle(color: isDarkMode ? Colors.white70 : Colors.black54, fontSize: 14), // Adjust based on theme
+
                                       ),
+
                                     ],
+
                                   ),
+
                                 const SizedBox(height: 4.0),
+
                                 Row(
+
                                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
+
                                   children: [
+
                                     Text(
+
                                       '\$${menuItem.price.toStringAsFixed(2)}',
+
                                       style: TextStyle(
+
                                         fontSize: 16,
+
                                         fontWeight: FontWeight.bold,
+
                                         color: isDarkMode ? Colors.white : Colors.black, // Adjust based on theme
+
                                       ),
+
                                     ),
+
+                                    // Favorite button and quantity controls
+
                                     Consumer<FavoriteProvider>(
+
                                       builder: (context, favoriteProvider, child) {
-                                        bool isFav = favoriteProvider.isFavorite(menuItem);
-                                        return IconButton(
-                                          icon: Icon(
-                                            isFav ? Icons.favorite : Icons.favorite_border,
-                                            color: isFav ? Colors.red : (isDarkMode ? Colors.white70 : Colors.black54),
-                                          ),
-                                          onPressed: () async {
-                                            // Toggle favorite status
-                                            await Provider.of<FavoriteProvider>(context, listen: false).toggleFavorite(menuItem); // Await the async call
-                                            _showFavoriteSnackbar(menuItem.name, !isFav, context);
-                                          },
-                                        );
+
+                                        final favoriteItem = favoriteProvider.favoriteItems.firstWhere(
+
+                                            (favItem) => favItem.name == menuItem.name && favItem.shopName == widget.shop.name,
+
+                                            orElse: () => MenuItem(name: menuItem.name, price: menuItem.price, shopName: widget.shop.name, quantity: 0));
+
+
+
+                                        if (favoriteItem.quantity > 0) {
+
+                                          return Row(
+
+                                            mainAxisSize: MainAxisSize.min,
+
+                                            children: [
+
+                                              IconButton(
+
+                                                icon: const Icon(Icons.remove_circle, color: Colors.red, size: 24),
+
+                                                onPressed: () async {
+                                                  await favoriteProvider.decrementFavoriteItem(menuItem);
+
+                                                  if (favoriteItem.quantity == 1) {
+
+                                                    _showFavoriteSnackbar(menuItem.name, false, context);
+
+                                                  }
+
+                                                },
+
+                                              ),
+
+                                              Text(
+
+                                                '${favoriteItem.quantity}',
+
+                                                style: TextStyle(color: isDarkMode ? Colors.white : Colors.black, fontSize: 16, fontWeight: FontWeight.bold),
+
+                                              ),
+
+                                              IconButton(
+
+                                                icon: const Icon(Icons.add_circle, color: Colors.green, size: 24),
+
+                                                onPressed: () async {
+
+                                                  await favoriteProvider.incrementFavoriteItem(menuItem);
+
+                                                  _showFavoriteSnackbar(menuItem.name, true, context);
+
+                                                },
+
+                                              ),
+
+                                            ],
+
+                                          );
+
+                                        } else {
+
+                                          return IconButton(
+
+                                            icon: Icon(
+
+                                              favoriteProvider.isFavorite(menuItem) ? Icons.favorite : Icons.favorite_border,
+
+                                              color: favoriteProvider.isFavorite(menuItem) ? Colors.red : (isDarkMode ? Colors.white70 : Colors.black54),
+
+                                            ),
+
+                                            onPressed: () async {
+
+                                              await favoriteProvider.toggleFavorite(menuItem);
+
+                                              bool currentIsFavorite = favoriteProvider.isFavorite(menuItem);
+
+                                              _showFavoriteSnackbar(menuItem.name, currentIsFavorite, context);
+
+                                            },
+
+                                          );
+
+                                        }
+
                                       },
+
                                     ),
+
                                   ],
+
                                 ),
+
                                 const SizedBox(height: 8.0),
+
                                 Text(
+
                                   'Bahut mehenat krke banai hain ...',
+
                                   style: TextStyle(color: isDarkMode ? Colors.white70 : Colors.black54, fontSize: 14), // Adjust based on theme
+
                                   maxLines: 2,
+
                                   overflow: TextOverflow.ellipsis,
+
                                 ),
+
                               ],
+
                             ),
+
                           ),
+
                           const SizedBox(width: 16.0),
+
                           Stack(
+
                             alignment: Alignment.bottomRight,
+
                             children: [
+
                               Container(
+
                                 width: 90,
+
                                 height: 90,
+
                                 decoration: BoxDecoration(
+
                                   color: isDarkMode ? Colors.blueGrey[700] : Colors.grey[200], // Adjust based on theme
+
                                   borderRadius: BorderRadius.circular(10.0),
+
                                 ),
+
                                 child: ClipRRect(
+
                                   borderRadius: BorderRadius.circular(10.0),
+
                                   child: Image.network(
+
                                     widget.shop.imageUrl,
+
                                     fit: BoxFit.cover,
+
                                     errorBuilder: (context, error, stackTrace) =>
+
                                         Icon(Icons.broken_image, color: isDarkMode ? Colors.grey[400] : Colors.grey, size: 40), // Adjust based on theme
+
                                   ),
+
                                 ),
+
                               ),
+
                               Consumer<CartProvider>(
+
                                 builder: (context, cart, child) {
+
                                   final existingCartItem = cart.items.firstWhere(
+
                                     (item) => item.menuItem.name == menuItem.name && item.shopName == widget.shop.name,
+
                                     orElse: () => CartItem(menuItem: menuItem, shopName: widget.shop.name, quantity: 0),
+
                                   );
 
+
+
                                   if (existingCartItem.quantity > 0) {
+
                                     return Container(
+
                                       height: 30,
+
                                       decoration: BoxDecoration(
+
                                         color: isDarkMode ? Colors.orange[700] : Colors.orange, // Adjust based on theme
+
                                         borderRadius: BorderRadius.circular(8.0),
+
                                       ),
+
                                       child: Row(
+
                                         mainAxisSize: MainAxisSize.min,
+
                                         children: [
+
                                           SizedBox(
+
                                             width: 30,
+
                                             height: 30,
+
                                             child: IconButton(
+
                                               padding: EdgeInsets.zero,
+
                                               icon: const Icon(Icons.remove, color: Colors.white, size: 18),
-                                              onPressed: () {
-                                                cart.decrementItem(menuItem.name, widget.shop.name);
+
+                                              onPressed: () async {
+
+                                                await cart.decrementItem(menuItem.name, widget.shop.name);
+
                                               },
+
                                             ),
+
                                           ),
+
                                           Text(
+
                                             '${existingCartItem.quantity}',
+
                                             style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Colors.white),
+
                                           ),
+
                                           SizedBox(
+
                                             width: 30,
+
                                             height: 30,
+
                                             child: IconButton(
+
                                               padding: EdgeInsets.zero,
+
                                               icon: const Icon(Icons.add, color: Colors.white, size: 18),
-                                              onPressed: () {
-                                                cart.addItem(menuItem, widget.shop.name);
+
+                                              onPressed: () async {
+
+                                                await cart.addItem(menuItem, widget.shop.name);
+
                                               },
+
                                             ),
+
                                           ),
+
                                         ],
+
                                       ),
+
                                     );
+
                                   } else {
-                                    return Container(
+
+                                    return SizedBox(
+
                                       height: 30,
+
                                       child: ElevatedButton(
-                                        onPressed: () {
-                                          cart.addItem(menuItem, widget.shop.name);
-                                          ScaffoldMessenger.of(context).showSnackBar(
-                                            SnackBar(
-                                              content: Text('Item added to cart', style: TextStyle(color: isDarkMode ? Colors.white : Colors.black)), // Adjust based on theme
-                                              backgroundColor: isDarkMode ? Colors.black87 : Colors.blueGrey[100], // Adjust based on theme
-                                              behavior: SnackBarBehavior.floating,
-                                              shape: RoundedRectangleBorder(
-                                                borderRadius: BorderRadius.circular(10.0),
-                                              ),
-                                              margin: const EdgeInsets.all(10.0),
-                                              action: SnackBarAction(
-                                                label: 'View Cart',
-                                                textColor: isDarkMode ? Colors.amber : Colors.orange, // Adjust based on theme
-                                                onPressed: () {
-                                                  Navigator.of(context).push(
-                                                    MaterialPageRoute(
-                                                      builder: (context) => const CartPage(),
-                                                    ),
-                                                  );
-                                                },
-                                              ),
-                                              duration: const Duration(seconds: 3),
-                                            ),
-                                          );
+
+                                        onPressed: () async {
+
+                                          await cart.addItem(menuItem, widget.shop.name);
+
+                                          _showCartSnackbar('Item added to cart', isDarkMode, context);
+
                                         },
+
                                         style: ElevatedButton.styleFrom(
-                                          backgroundColor: isDarkMode ? Colors.green[700] : Colors.green, // Adjust based on theme
+
+                                          backgroundColor: isDarkMode ? Colors.green[700] : Colors.green,
+
                                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8.0)),
+
                                           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 0),
+
                                         ),
+
                                         child: const Text('ADD', style: TextStyle(color: Colors.white, fontSize: 14)),
+
                                       ),
+
                                     );
+
                                   }
+
                                 },
+
                               ),
+
                             ],
+
                           ),
+
                         ],
+
                       ),
+
                     ),
+
                   );
+
                 },
+
               ),
+
             ],
+
           ),
+
         ),
+
       ),
+
     );
   }
 
@@ -541,6 +829,9 @@ class _ShopDetailPageState extends State<ShopDetailPage> {
           label: 'View Favorites',
           textColor: isDarkMode ? Colors.amber : Colors.orange,
           onPressed: () {
+            if (!mounted) {
+              return;
+            }
             Navigator.of(context).push(
               MaterialPageRoute(
                 builder: (context) => FavoriteFoodPage(),

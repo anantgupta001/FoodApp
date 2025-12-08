@@ -99,14 +99,14 @@ class _FavoriteFoodPageState extends State<FavoriteFoodPage> {
                     title: Text(item.name, style: TextStyle(color: isDarkMode ? Colors.white : Colors.black, fontWeight: FontWeight.bold)),
                     subtitle: Text('\$${item.price.toStringAsFixed(2)}', style: TextStyle(color: isDarkMode ? Colors.white70 : Colors.black54)),
                     trailing: Row(
-                      mainAxisSize: MainAxisSize.min, // Use min to let children define width
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        // Cart controls for adding/removing items
+                        // Cart controls
                         Consumer<CartProvider>(
                           builder: (context, cart, child) {
-                            final String currentShopName = item.shopName ?? 'Unknown Shop'; // Use fallback shopName
+                            final String currentShopName = item.shopName ?? 'Unknown Shop';
                             final existingCartItem = cart.items.firstWhere(
-                              (cartItem) => cartItem.menuItem.name == item.name && cartItem.menuItem.shopName == currentShopName,
+                              (cartItem) => cartItem.menuItem.name == item.name && cartItem.shopName == currentShopName,
                               orElse: () => CartItem(menuItem: item, shopName: currentShopName, quantity: 0),
                             );
 
@@ -125,29 +125,6 @@ class _FavoriteFoodPageState extends State<FavoriteFoodPage> {
                                       icon: const Icon(Icons.remove, color: Colors.white, size: 18),
                                       onPressed: () {
                                         cart.decrementItem(item.name, currentShopName);
-                                        ScaffoldMessenger.of(context).showSnackBar(
-                                          SnackBar(
-                                            content: Text('Item removed from cart', style: TextStyle(color: isDarkMode ? Colors.white : Colors.black)), // Adjust based on theme
-                                            backgroundColor: isDarkMode ? Colors.black87 : Colors.blueGrey[100], // Adjust based on theme
-                                            behavior: SnackBarBehavior.floating,
-                                            shape: RoundedRectangleBorder(
-                                              borderRadius: BorderRadius.circular(10.0),
-                                            ),
-                                            margin: const EdgeInsets.fromLTRB(10.0, 0, 10.0, 80.0), // Adjusted bottom margin
-                                            action: SnackBarAction(
-                                              label: 'View Cart',
-                                              textColor: isDarkMode ? Colors.amber : Colors.orange, // Adjust based on theme
-                                              onPressed: () {
-                                                Navigator.of(context).push(
-                                                  MaterialPageRoute(
-                                                    builder: (context) => const CartPage(),
-                                                  ),
-                                                );
-                                              },
-                                            ),
-                                            duration: const Duration(seconds: 2), // Shorter duration for frequent updates
-                                          ),
-                                        );
                                       },
                                     ),
                                     Text(
@@ -160,29 +137,6 @@ class _FavoriteFoodPageState extends State<FavoriteFoodPage> {
                                       icon: const Icon(Icons.add, color: Colors.white, size: 18),
                                       onPressed: () {
                                         cart.addItem(item, currentShopName);
-                                        ScaffoldMessenger.of(context).showSnackBar(
-                                          SnackBar(
-                                            content: Text('Item added to cart', style: TextStyle(color: isDarkMode ? Colors.white : Colors.black)), // Adjust based on theme
-                                            backgroundColor: isDarkMode ? Colors.black87 : Colors.blueGrey[100], // Adjust based on theme
-                                            behavior: SnackBarBehavior.floating,
-                                            shape: RoundedRectangleBorder(
-                                              borderRadius: BorderRadius.circular(10.0),
-                                            ),
-                                            margin: const EdgeInsets.fromLTRB(10.0, 0, 10.0, 80.0), // Adjusted bottom margin
-                                            action: SnackBarAction(
-                                              label: 'View Cart',
-                                              textColor: isDarkMode ? Colors.amber : Colors.orange, // Adjust based on theme
-                                              onPressed: () {
-                                                Navigator.of(context).push(
-                                                  MaterialPageRoute(
-                                                    builder: (context) => const CartPage(),
-                                                  ),
-                                                );
-                                              },
-                                            ),
-                                            duration: const Duration(seconds: 2), // Shorter duration
-                                          ),
-                                        );
                                       },
                                     ),
                                   ],
@@ -192,29 +146,7 @@ class _FavoriteFoodPageState extends State<FavoriteFoodPage> {
                               return ElevatedButton(
                                 onPressed: () {
                                   cart.addItem(item, currentShopName);
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text('Item added to cart', style: TextStyle(color: isDarkMode ? Colors.white : Colors.black)), // Adjust based on theme
-                                      backgroundColor: isDarkMode ? Colors.black87 : Colors.blueGrey[100], // Adjust based on theme
-                                      behavior: SnackBarBehavior.floating,
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(10.0),
-                                      ),
-                                      margin: const EdgeInsets.fromLTRB(10.0, 0, 10.0, 80.0), // Adjusted bottom margin
-                                      action: SnackBarAction(
-                                        label: 'View Cart',
-                                        textColor: isDarkMode ? Colors.amber : Colors.orange, // Adjust based on theme
-                                        onPressed: () {
-                                          Navigator.of(context).push(
-                                            MaterialPageRoute(
-                                              builder: (context) => const CartPage(),
-                                            ),
-                                          );
-                                        },
-                                      ),
-                                      duration: const Duration(seconds: 2), // Shorter duration
-                                    ),
-                                  );
+                                  _showCartSnackbar('Item added to cart', isDarkMode, context);
                                 },
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: isDarkMode ? Colors.green[700] : Colors.green,
@@ -227,7 +159,7 @@ class _FavoriteFoodPageState extends State<FavoriteFoodPage> {
                             }
                           },
                         ),
-                        const SizedBox(width: 8.0), // Add spacing between cart controls and favorite button
+                        const SizedBox(width: 8.0), // Spacing between cart controls and favorite button
                         // Favorite button
                         IconButton(
                           icon: Icon(
@@ -261,15 +193,41 @@ class _FavoriteFoodPageState extends State<FavoriteFoodPage> {
           isFavorite ? '$itemName added to favorites' : '$itemName removed from favorites',
           style: TextStyle(color: isDarkMode ? Colors.white : Colors.black),
         ),
-        backgroundColor: isDarkMode ? Colors.black87 : Colors.blueGrey[100], // Adjust based on theme
+        backgroundColor: isDarkMode ? Colors.black87 : Colors.blueGrey[100],
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(10.0),
         ),
-        margin: const EdgeInsets.fromLTRB(10.0, 0, 10.0, 80.0), // Adjusted bottom margin
+        margin: const EdgeInsets.fromLTRB(10.0, 0, 10.0, 80.0),
+        action: SnackBarAction(
+          label: 'View Favorites',
+          textColor: isDarkMode ? Colors.amber : Colors.orange,
+          onPressed: () {
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (context) => const FavoriteFoodPage(),
+              ),
+            );
+          },
+        ),
+        duration: const Duration(seconds: 2),
+      ),
+    );
+  }
+
+  void _showCartSnackbar(String message, bool isDarkMode, BuildContext context) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message, style: TextStyle(color: isDarkMode ? Colors.white : Colors.black)),
+        backgroundColor: isDarkMode ? Colors.black87 : Colors.blueGrey[100],
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(10.0),
+        ),
+        margin: const EdgeInsets.fromLTRB(10.0, 0, 10.0, 80.0),
         action: SnackBarAction(
           label: 'View Cart',
-          textColor: isDarkMode ? Colors.amber : Colors.orange, // Adjust based on theme
+          textColor: isDarkMode ? Colors.amber : Colors.orange,
           onPressed: () {
             Navigator.of(context).push(
               MaterialPageRoute(

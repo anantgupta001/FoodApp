@@ -15,15 +15,7 @@ void main() async {
   await Firebase.initializeApp();
 
   // Initialize FavoriteProvider asynchronously with error handling
-  late final FavoriteProvider favoriteProvider;
-  try {
-    favoriteProvider = await FavoriteProvider.create();
-  } catch (e) {
-    // Log the error and fall back to a basic provider or display an error screen.
-    // For now, we'll create a new, uninitialized provider.
-    print('Error initializing FavoriteProvider: $e');
-    favoriteProvider = FavoriteProvider(); // Fallback to an uninitialized provider
-  }
+  final favoriteProvider = FavoriteProvider();
 
   runApp(
     MultiProvider(

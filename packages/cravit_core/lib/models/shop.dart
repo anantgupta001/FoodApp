@@ -50,7 +50,8 @@ class MenuItem {
   final double price;
   bool isFavorite;
   final double? rating; // Made rating nullable
-  final String? shopName; // Add this field
+    final String? shopName; // Add this field
+  int quantity;
 
   MenuItem({
     required this.name,
@@ -58,6 +59,7 @@ class MenuItem {
     this.isFavorite = false, // Set default for isFavorite
     this.rating, // No longer required
     this.shopName,
+    this.quantity = 0,
   });
 
   factory MenuItem.fromJson(Map<String, dynamic> json) {
@@ -67,6 +69,7 @@ class MenuItem {
       isFavorite: json['isFavorite'] as bool? ?? false, // Handle nullable and provide default
       rating: (json['rating'] as num?)?.toDouble(), // Safely parse nullable rating
       shopName: json['shopName'] as String?,
+      quantity: json['quantity'] as int? ?? 0,
     );
   }
 
@@ -77,6 +80,7 @@ class MenuItem {
       'isFavorite': isFavorite,
       'rating': rating,
       'shopName': shopName, // Serialize shopName
+      'quantity': quantity,
     };
   }
 }
