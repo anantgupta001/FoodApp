@@ -104,7 +104,27 @@ cd ../seller_app && flutter pub get
 
 ---
 
-### *4️⃣ Run the Apps*
+### *4️⃣ Environment Variables (.env)*
+
+Each application (`student_app` and `seller_app`) requires a `.env` file for environment-specific variables (e.g., API keys, Firebase configuration). Due to Flutter's asset bundling, these files need to be placed within each app's `assets/` folder.
+
+1.  Create an `.env` file in `apps/student_app/assets/`.
+2.  Create an `.env` file in `apps/seller_app/assets/`.
+
+Example `.env` content (for both apps, adjust as needed):
+
+```
+RAZORPAY_KEY_ID=rzp_test_YOUR_RAZORPAY_KEY
+SELLER_APP_ACTIVE_VENDOR_ID=demo_vendor_1
+ADMIN_UIDS=your_admin_uid1,your_admin_uid2
+FIREBASE_SERVICE_ACCOUNT_KEY={"type": "service_account", ...}
+```
+
+> **Important:** Remember to add `assets/.env` to the `flutter:` assets section in each app's `pubspec.yaml` file. This has already been done in the current setup.
+
+---
+
+### *5️⃣ Run the Apps*
 
 Student App:
 
@@ -142,8 +162,8 @@ flutter run -d <device_id>
 
 ✅ Setup base monorepo structure
 ✅ Create seller app shell
-🚧 Integrate Firestore and Firebase Auth
-🚧 Add shared packages for UI + networking
+✅ Integrate Firestore and Firebase Auth
+✅ Add shared packages for UI + networking
 🚧 Implement CI/CD pipelines via GitHub Actions
 🚧 Add analytics and reporting dashboards
 🚧 Harden Firestore security rules per app role
