@@ -8,8 +8,9 @@ import 'package:seller_app/pages/reports_page.dart';
 import 'package:seller_app/pages/settings_page.dart';
 import 'package:flutter/foundation.dart';
 import 'package:cravit_core/models/order.dart'; // Import AppOrder
+import 'package:flutter_dotenv/flutter_dotenv.dart'; // Import flutter_dotenv
 
-const activeVendorId = "demo_vendor_1"; // TODO: Replace with Firebase Auth custom claims later.
+late final String activeVendorId; // Promoted to top-level variable
 
 @pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage m) async {
@@ -19,6 +20,8 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage m) async {
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await dotenv.load(fileName: "assets/.env"); // Load the .env file from the app's assets folder
+  activeVendorId = dotenv.env['SELLER_APP_ACTIVE_VENDOR_ID'] ?? 'default_vendor_id'; // Safely access with a default value
   await Firebase.initializeApp(); // Moved Firebase.initializeApp() here
   // Make sure we have an auth user before Firestore reads
   if (FirebaseAuth.instance.currentUser == null) {

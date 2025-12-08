@@ -7,60 +7,8 @@ import 'package:cravit/theme_provider.dart'; // Import ThemeProvider
 import 'package:cravit/favorite_provider.dart'; // Import FavoriteProvider
 import 'dart:convert'; // Import for JSON decoding
 import 'package:flutter/services.dart' show rootBundle; // Import for loading assets
-
-// Data model for a menu item
-class MenuItem {
-  final String name;
-  final double price;
-  bool isFavorite; // Add this field
-  double? rating; // Add this field
-  final String? shopName; // Add this line
-
-  MenuItem({required this.name, required this.price, this.isFavorite = false, this.rating, this.shopName = 'Unknown Shop'}); // Update constructor
-
-  factory MenuItem.fromJson(Map<String, dynamic> json) {
-    return MenuItem(
-      name: json['name'] as String,
-      price: (json['price'] as num).toDouble(),
-      isFavorite: json['isFavorite'] as bool? ?? false,
-      rating: (json['rating'] as num?)?.toDouble(),
-      shopName: json['shopName'] as String? ?? 'Unknown Shop', // Add this line
-    );
-  }
-}
-
-// Data model for a shop
-class Shop {
-  final String name;
-  final String imageUrl;
-  final List<MenuItem> menu;
-  final String category;
-  final double? rating;
-  final int? reviewCount;
-  final String? location;
-
-  Shop({required this.name, required this.imageUrl, required this.menu, this.category = 'General', this.rating, this.reviewCount, this.location});
-
-  factory Shop.fromJson(Map<String, dynamic> json) {
-    var menuList = json['menu'] as List;
-    String shopName = json['name'] as String; // Get the shop name
-    List<MenuItem> menuItems = menuList.map((i) {
-      Map<String, dynamic> itemMap = Map<String, dynamic>.from(i);
-      itemMap['shopName'] = shopName; // Add the shopName to the item map
-      return MenuItem.fromJson(itemMap);
-    }).toList();
-
-    return Shop(
-      name: json['name'] as String,
-      imageUrl: json['imageUrl'] as String,
-      category: json['category'] as String? ?? 'General',
-      menu: menuItems,
-      rating: (json['rating'] as num?)?.toDouble(),
-      reviewCount: json['reviewCount'] as int?,
-      location: json['location'] as String?,
-    );
-  }
-}
+import 'package:cravit_core/models/shop.dart'; // Import the centralized Shop and MenuItem models
+import 'package:cravit/favorite_food_page.dart'; // Import FavoriteFoodPage
 
 class ShopPage extends StatefulWidget {
   final String? shopCategory;
@@ -404,8 +352,10 @@ class _ShopDetailPageState extends State<ShopDetailPage> {
                                             isFav ? Icons.favorite : Icons.favorite_border,
                                             color: isFav ? Colors.red : (isDarkMode ? Colors.white70 : Colors.black54),
                                           ),
-                                          onPressed: () {
-                                            favoriteProvider.toggleFavorite(menuItem);
+                                          onPressed: () async {
+                                            // Toggle favorite status
+                                            await Provider.of<FavoriteProvider>(context, listen: false).toggleFavorite(menuItem); // Await the async call
+                                            _showFavoriteSnackbar(menuItem.name, !isFav, context);
                                           },
                                         );
                                       },
@@ -541,6 +491,64 @@ class _ShopDetailPageState extends State<ShopDetailPage> {
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  void _showCartSnackbar(String message, bool isDarkMode, BuildContext context) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message, style: TextStyle(color: isDarkMode ? Colors.white : Colors.black)),
+        backgroundColor: isDarkMode ? Colors.black87 : Colors.blueGrey[100],
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(10.0),
+        ),
+        margin: const EdgeInsets.fromLTRB(10.0, 0, 10.0, 80.0),
+        action: SnackBarAction(
+          label: 'View Cart',
+          textColor: isDarkMode ? Colors.amber : Colors.orange,
+          onPressed: () {
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (context) => const CartPage(),
+              ),
+            );
+          },
+        ),
+        duration: const Duration(seconds: 2),
+      ),
+    );
+  }
+
+  void _showFavoriteSnackbar(String itemName, bool isFavorite, BuildContext context) {
+    final themeProvider = Provider.of<ThemeProvider>(context, listen: false);
+    final isDarkMode = themeProvider.themeMode == ThemeMode.dark;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          isFavorite ? '$itemName added to favorites' : '$itemName removed from favorites',
+          style: TextStyle(color: isDarkMode ? Colors.white : Colors.black),
+        ),
+        backgroundColor: isDarkMode ? Colors.black87 : Colors.blueGrey[100],
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(10.0),
+        ),
+        margin: const EdgeInsets.fromLTRB(10.0, 0, 10.0, 80.0),
+        action: SnackBarAction(
+          label: 'View Favorites',
+          textColor: isDarkMode ? Colors.amber : Colors.orange,
+          onPressed: () {
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (context) => FavoriteFoodPage(),
+              ),
+            );
+          },
+        ),
+        duration: const Duration(seconds: 2),
       ),
     );
   }

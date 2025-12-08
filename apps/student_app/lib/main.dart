@@ -7,16 +7,30 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:cravit/cart_provider.dart'; // Import CartProvider
 import 'package:cravit/theme_provider.dart'; // Import ThemeProvider
 import 'package:cravit/favorite_provider.dart'; // Import FavoriteProvider
+import 'package:flutter_dotenv/flutter_dotenv.dart'; // Import flutter_dotenv
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await dotenv.load(fileName: "assets/.env"); // Load the .env file from the app's assets folder
   await Firebase.initializeApp();
+
+  // Initialize FavoriteProvider asynchronously with error handling
+  late final FavoriteProvider favoriteProvider;
+  try {
+    favoriteProvider = await FavoriteProvider.create();
+  } catch (e) {
+    // Log the error and fall back to a basic provider or display an error screen.
+    // For now, we'll create a new, uninitialized provider.
+    print('Error initializing FavoriteProvider: $e');
+    favoriteProvider = FavoriteProvider(); // Fallback to an uninitialized provider
+  }
+
   runApp(
     MultiProvider(
       providers: [
         ChangeNotifierProvider<CartProvider>(create: (context) => CartProvider()),
         ChangeNotifierProvider<ThemeProvider>(create: (context) => ThemeProvider()),
-        ChangeNotifierProvider<FavoriteProvider>(create: (context) => FavoriteProvider()), // Add FavoriteProvider
+        ChangeNotifierProvider<FavoriteProvider>(create: (context) => favoriteProvider), // Use the asynchronously initialized instance
       ],
       child: const MyApp(),
     ),
@@ -95,7 +109,10 @@ class MyHomePage extends StatefulWidget {
 }
 
 class _MyHomePageState extends State<MyHomePage> {
-  late final GoogleSignIn _googleSignIn = GoogleSignIn(scopes: <String>['email']);
+  late final GoogleSignIn _googleSignIn = GoogleSignIn(scopes: [
+    'email',
+    'profile',
+  ]); // Corrected: Initializing with required scopes
 
   // New method for Google Sign-In with Firebase Auth
   Future<void> _signInWithGoogle() async {
@@ -109,7 +126,7 @@ class _MyHomePageState extends State<MyHomePage> {
         idToken: googleAuth.idToken,
       );
 
-      // Sign in to Firebase with the Google credentials
+      // Sign in to Firebase with the Google [credential]
       await FirebaseAuth.instance.signInWithCredential(credential);
 
       // After successful sign-in, navigate to HomePage

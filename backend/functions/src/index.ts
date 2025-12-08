@@ -271,7 +271,12 @@ export const completeOrder = functions.https.onCall(async (data, context) => {
 });
 
 // 1f) Admin utility to set custom claims
-const ADMIN_UDS = ["JntE2mlRJIR1VtbAoLda3JSDYG92", "YOUR_ADMIN_UID_2"]; // TODO: Replace with actual admin UIDs
+const ADMIN_UDS: string[] = process.env.ADMIN_UIDS ? process.env.ADMIN_UIDS.split(',') : [];
+
+if (ADMIN_UDS.length === 0) {
+  console.warn("WARNING: ADMIN_UIDS environment variable is not set or is empty. Admin functionality will be disabled.");
+}
+
 export const setSellerClaims = functions.https.onCall(async (data, context) => {
   // Auth check - only allowed for specific admin UIDs
   if (!context.auth || !ADMIN_UDS.includes(context.auth.uid)) {

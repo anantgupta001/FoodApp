@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:cravit/shop_page.dart'; // For MenuItem
+import 'package:cravit_core/models/shop.dart'; // Import MenuItem from the centralized models
 
 class CartItem {
   final MenuItem menuItem;

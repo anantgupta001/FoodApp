@@ -8,6 +8,7 @@ import 'package:fluttertoast/fluttertoast.dart';
 import 'package:cravit/cart_provider.dart' show CartItem; // Explicitly import CartItem
 import 'package:firebase_messaging/firebase_messaging.dart'; // Import Firebase Messaging
 import 'package:cravit_core/services/order_service.dart'; // Import OrderService
+import 'package:flutter_dotenv/flutter_dotenv.dart'; // Import dotenv
 
 class CartPage extends StatefulWidget {
   const CartPage({super.key});
@@ -74,7 +75,7 @@ class _CartPageState extends State<CartPage> {
 
   void openCheckout(double amount) async {
     var options = {
-      'key': 'rzp_test_RWad9ZcPyJVPw3', // Replace with your actual Razorpay Key ID
+      'key': dotenv.env['RAZORPAY_KEY_ID'] ?? 'rzp_test_YOUR_DEFAULT_KEY', // Safely access with a default value
       'amount': (amount * 100).toInt(), // Amount in smallest currency unit (e.g., paise for INR)
       'name': 'Food App',
       'description': 'Food Order',

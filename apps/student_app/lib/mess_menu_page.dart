@@ -105,20 +105,28 @@ class MessMenuPage extends StatelessWidget {
 
     for (var dayMenu in fullMenu) {
       final datePattern = RegExp(r'\d+'); // Regex to find numbers (dates) in the string
-      final matches = datePattern.allMatches(dayMenu.dayAndDates);
+      final Iterable<RegExpMatch> matches = datePattern.allMatches(dayMenu.dayAndDates);
 
-      // Assuming the last number in dayAndDates is the day of the month
       if (matches.isNotEmpty) {
-        final dayString = matches.last.group(0)!;
-        final day = int.tryParse(dayString);
-        
-        // Extract month and year from dayAndDates (e.g., "Mon 13,27" -> 13 or 27)
-        // This part needs to be more robust if the month/year is not static or if dayAndDates format changes.
-        // For now, we will assume the current month and year for simplicity as it was hardcoded in the original JSON.
-        // In a real app, this would come from a dynamic source or a clearer JSON field.
-        final menuDate = DateTime(date.year, date.month, day!);
+        bool dateFound = false;
+        for (var match in matches) {
+          final dayString = match.group(0)!;
+          final day = int.tryParse(dayString);
 
-        if (date.year == menuDate.year && date.month == menuDate.month && date.day == menuDate.day) {
+          if (day != null) {
+            // Construct the menuDate using the target date's year and month with the parsed day
+            final menuDate = DateTime(date.year, date.month, day);
+            if (menuDate.day == day) { // Validate if the day exists in the month
+              if (date.year == menuDate.year && date.month == menuDate.month && date.day == menuDate.day) {
+                dateFound = true;
+                break;
+              }
+            } else {
+              print('Invalid day \'$day\' for month ${date.month}. Skipping this menu entry.');
+            }
+          }
+        }
+        if (dateFound) {
           return dayMenu;
         }
       }

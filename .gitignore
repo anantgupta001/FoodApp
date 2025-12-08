@@ -24,3 +24,5 @@
 # Specific app build directories
 apps/student_app/build/
 apps/seller_app/build/
+
+.env
